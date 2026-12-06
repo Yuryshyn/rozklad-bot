@@ -1,17 +1,17 @@
 // Файл: sniper.js
 
 const MY_CHAT_ID = '1434340176';
-// Запит до Portals API виключно в діапазоні від 13 до 35 TON
-const RAW_API_URL = 'https://portal-market.com/api/nfts/search?offset=0&limit=50&min_price=13&max_price=35&sort_by=listed_at%20desc&status=listed&exclude_bundled=true&premarket_status=all';
+// Запит до Portals API виключно в діапазоні від 30 до 42 GRAM
+const RAW_API_URL = 'https://portal-market.com/api/nfts/search?offset=0&limit=50&min_price=30&max_price=42&sort_by=listed_at%20desc&status=listed&exclude_bundled=true&premarket_status=all';
 let AUTH_HEADER = 'tma query_id=AAFQS35VAAAAAFBLflVIRaaA&user=%7B%22id%22%3A1434340176%2C%22first_name%22%3A%22%D0%94%D0%B0%D0%BD%D1%8F%22%2C%22last_name%22%3A%22%22%2C%22username%22%3A%22Den4ikkss%22%2C%22language_code%22%3A%22uk%22%2C%22allows_write_to_pm%22%3Atrue%2C%22photo_url%22%3A%22https%3A%5C%2F%5C%2Ft.me%5C%2Fi%5C%2Fuserpic%5C%2F320%5C%2FnM1c52TIq6rmMdiPwVGptgOWhm9IZfPS1YU8UhhV9Tc.svg%22%7D&auth_date=1794909499&signature=1tkx9f32RqjtFpHWWQr9k5wBopFZqkk_9_JDv9sPaHgVEi_km6i2mmxHcbg2kJlpwFJTymzfBlJEs6VctljNCQ&hash=68986574f7757349ab95125b3757a16be082b64508850e98795e1f73b897727e';
 
-// Налаштування цінового коридору 13 – 35 TON
-const MIN_PRICE = 13.0;              // Мінімальна ціна лота (13 TON)
-const BASE_MAX_PRICE = 26.0;         // Основний робочий діапазон (13 – 26 TON)
-const VIP_MAX_PRICE = 35.0;          // Верхня межа (26 – 35 TON) під топові чорні/сірі фони або доведений профіт
+// Налаштування цінового коридору 30 – 42 GRAM
+const MIN_PRICE = 30.0;              // Мінімальна ціна лота (30 GRAM)
+const BASE_MAX_PRICE = 36.0;         // Основний робочий діапазон (30 – 36 GRAM)
+const VIP_MAX_PRICE = 42.0;          // Верхня межа (36 – 42 GRAM) під топові чорні/сірі фони або доведений профіт
 
-const BASE_MIN_PROFIT = 0.80;        // Мін. чистий профіт для лотів 13 – 26 TON
-const VIP_MIN_PROFIT = 2.00;         // Мін. чистий профіт для дорогих лотів 26 – 35 TON
+const BASE_MIN_PROFIT = 1.40;        // Мін. чистий профіт для лотів 30 – 36 GRAM
+const VIP_MIN_PROFIT = 2.60;         // Мін. чистий профіт для дорогих лотів 36 – 42 GRAM
 const MIN_24H_SALES = 1000;          // Мінімальний оборот колекції за 24 години
 
 const MARKET_FEE = 0.05;             // Комісія маркету (5%)
@@ -23,7 +23,7 @@ const BLACK_BACKDROPS = [
   'black', 'onyx', 'obsidian', 'noir', 'pitch black', 'charcoal', 'midnight black', 'shadow', 'ebony', 'dark'
 ];
 
-// ПРІОРИТЕТ №1 (рівень Б): Сірі, графітові, срібні та сталеві фони
+// ПРІОРИТЕТ №1: Сірі, графітові, срібні та сталеві фони
 const GREY_BACKDROPS = [
   'grey', 'gray', 'silver', 'graphite', 'slate', 'ash', 'smoke', 'steel', 'platinum',
   'pewter', 'titanium', 'fog', 'cloud', 'iron', 'stone', 'chrome', 'zinc', 'lead', 'mist'
@@ -361,7 +361,7 @@ async function scanMarket(bot) {
 
       stats.lastCheckedGift = `${item.name} #${item.external_collection_number} | ${price} GRAM (флор ${floor})`;
 
-      // Строгий коридор: від 13 до 35 TON
+      // Строгий коридор: від 30 до 42 GRAM
       if (price < MIN_PRICE || price > VIP_MAX_PRICE) continue;
 
       const giftNum = item.external_collection_number;
@@ -406,8 +406,8 @@ async function scanMarket(bot) {
       const similarComboPrice = marketInfo?.similarComboPrice || null;
       const lastSoldPrice = marketInfo?.soldHistory?.price || null;
 
-      // Підтвердження вигідності по стакану АБО по минулому реальному продажу:
-      const profitableVsLastSale = lastSoldPrice && (lastSoldPrice * (1 - MARKET_FEE) - price >= 0.80);
+      // Підтвердження вигідності по стакану АБО по минулому реальному продажу (мін. +1.40 GRAM чистого плюса):
+      const profitableVsLastSale = lastSoldPrice && (lastSoldPrice * (1 - MARKET_FEE) - price >= 1.40);
       const profitableVsSimilar = similarComboPrice && (price <= similarComboPrice * 0.90);
 
       // Пріоритет 1: Чорний або сірий фон за вигідною ціною
@@ -526,7 +526,7 @@ function startScanner(bot) {
     bot.deleteMessage(MY_CHAT_ID, msg.message_id).catch(() => {});
     const report = [
       `📊 <b>Статус снайпера:</b> ${isScannerActive ? '🟢 Активний' : '🔴 Пауза'}`,
-      `💰 Діапазон: <b>${MIN_PRICE} – ${BASE_MAX_PRICE} TON</b> (VIP: до <b>${VIP_MAX_PRICE} TON</b>)`,
+      `💰 Діапазон: <b>${MIN_PRICE} – ${BASE_MAX_PRICE} GRAM</b> (VIP: до <b>${VIP_MAX_PRICE} GRAM</b>)`,
       `🔥 Мін. оборот колекції: <b>${MIN_24H_SALES}+</b> продажів / 24г`,
       `🔄 Перевірок маркету: <b>${stats.scansCount}</b> (остання о ${stats.lastScanTime})`,
       `🌐 Відповідь Portals API: <b>${stats.lastHttpStatus}</b>`,
